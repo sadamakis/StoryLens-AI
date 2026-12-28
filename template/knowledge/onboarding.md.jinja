@@ -1,0 +1,32 @@
+# Setup checklist
+
+> Progress of the StoryLens setup interview. The **StoryLens Setup** agent resumes at the first unchecked
+> step; you can also fill files in by hand and tick steps yourself. Steps can be done in any order and
+> revisited later (for example to add a domain or a table).
+
+- [ ] 1. Team basics: mission, recurring workflows, audiences, contacts → `knowledge/team.md`
+- [ ] 2. Domains: confirm the list and what each covers → `storylens.yaml`, domain `README.md` files
+- [ ] 3. Connections: how each database is reached and how people sign in (no passwords) → `storylens.yaml`
+- [ ] 4. Main tables: 3–5 per domain to start → `data-dictionaries/`
+- [ ] 5. Business rules and known data traps, per domain → `business-rules.md`, `gotchas.md`
+- [ ] 6. Metrics and golden numbers, per domain → `metrics.md`, `canonical-queries/` (when SQL is available)
+- [ ] 7. Stakeholders and terminology, per domain → `stakeholders.md`
+- [ ] 8. Owners: who approves changes and owns each agent → `OWNERS.md`, `storylens.yaml`
+{%- if output_powerpoint or output_excel %}
+- [ ] 9. Deliverable templates: keep the neutral PowerPoint/Excel templates or use your company's → `brand/`
+- [ ] 10. Final check: `storylens validate` passes
+{%- else %}
+- [ ] 9. Final check: `storylens validate` passes
+{%- endif %}
+
+## Where we stopped
+
+<!-- Kept up to date by StoryLens Setup: the exact next question, anything postponed, and Pending answers
+     that still need something before they can be written. -->
+- Next: step 1, team basics.
+- Postponed: none.
+
+## Open questions
+
+| Question | Who can answer | Step |
+|---|---|---|

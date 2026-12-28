@@ -1,0 +1,11 @@
+storylens-validate:
+  image: python:3.12-slim
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "{{ default_branch }}"
+  script:
+    - pip install ./tools/storylens
+    - storylens validate --markdown-out storylens-report.md
+  artifacts:
+    when: always
+    paths: [storylens-report.md]

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "storylens"
+version = "1.0.0"
+description = "StoryLens command-line tool: validate team knowledge, check machines, scaffold domains."
+requires-python = ">=3.10"
+dependencies = ["pyyaml>=6"]
+
+[project.optional-dependencies]
+office = ["python-pptx>=1.0", "openpyxl>=3.1"]
+secrets = ["keyring>=24"]
+sqlserver = ["pyodbc>=5"]
+snowflake = ["snowflake-connector-python>=3"]
+databricks = ["databricks-sql-connector>=3"]
+postgres = ["psycopg[binary]>=3"]
+redshift = ["redshift-connector>=2"]
+bigquery = ["google-cloud-bigquery>=3"]
+oracle = ["oracledb>=2"]
+
+[project.scripts]
+storylens = "storylens.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

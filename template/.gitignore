@@ -1,0 +1,28 @@
+# Local project work (deliverables are shared elsewhere; harness content goes through pull requests)
+dev/
+
+# Personal, machine-only files (for example your preferences, linked by `storylens register-machine`)
+.storylens-local/
+
+# Secrets — never commit. Credentials live in each person's OS keyring.
+.env
+.env.*
+*.pem
+*.p8
+*.key
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Notebooks and OS files
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Personal editor workspaces
+*.local.code-workspace

@@ -1,0 +1,7 @@
+# Reviewers are requested automatically for matching paths.
+# Replace the placeholders with user or group handles, then uncomment.
+# /canonical-queries/   @<owner-1> @<owner-2>
+# /data-dictionaries/   @<owner>
+# /knowledge/           @<owner>
+# /.storylens/          @<owner>
+# /tools/storylens/     @<owner>

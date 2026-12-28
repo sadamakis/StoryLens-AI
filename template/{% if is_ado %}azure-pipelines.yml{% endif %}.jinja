@@ -1,0 +1,22 @@
+# StoryLens validation. To run it on every pull request in Azure Repos, add a "Build validation"
+# branch policy on {{ default_branch }} that uses this pipeline (Azure Repos ignores the `pr:` keyword).
+trigger:
+  branches:
+    include: [{{ default_branch }}]
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: "3.12"
+  - script: pip install ./tools/storylens
+    displayName: Install the StoryLens CLI
+  - script: storylens validate --markdown-out "$(Build.ArtifactStagingDirectory)/storylens-report.md"
+    displayName: Validate against team standards
+  - task: PublishBuildArtifacts@1
+    condition: always()
+    inputs:
+      PathtoPublish: $(Build.ArtifactStagingDirectory)
+      ArtifactName: storylens-report

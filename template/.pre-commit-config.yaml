@@ -1,0 +1,10 @@
+# Optional: run StoryLens checks before every commit.
+#   pip install pre-commit && pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: storylens-validate
+        name: StoryLens validate
+        entry: storylens validate
+        language: system
+        pass_filenames: false

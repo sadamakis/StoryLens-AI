@@ -1,0 +1,66 @@
+# {{ team_name }} — StoryLens
+
+> **From trusted data to executive stories.** This repo makes AI coding assistants expert in
+> {{ team_name }}'s data at {{ company_name }}: our databases, definitions, approved queries and
+> reporting standards, so a plain-English business question gets a correct, executive-ready answer.
+
+{% if team_mission %}**Mission:** {{ team_mission }}
+
+{% endif -%}
+## Getting started
+
+| You are… | Do this |
+|---|---|
+| Joining the team | Clone this repo, then run `tools/bootstrap/bootstrap.ps1` (Windows) or `tools/bootstrap/bootstrap.sh` (macOS/Linux). It asks where your virtual environment should live and checks your machine. |
+| Setting up the team's knowledge (first time) | Open the repo in your AI tool and select the **StoryLens Setup** agent. It interviews you a few questions at a time and fills in the team files; stop and resume whenever you like. |
+| Passwords | StoryLens never stores passwords: connections only record how people sign in. Never paste a password into chat. |
+
+## What's in here
+
+| Folder | What it holds | Who edits it |
+|---|---|---|
+| `knowledge/` | Team context, per-domain business rules, metrics, gotchas, stakeholders, feedback inbox | The team |
+| `data-dictionaries/` | One file per table: purpose, grain, columns, join keys, gotchas | The team |
+| `canonical-queries/` | Approved cheat sheets with golden metrics and reference SQL | The team |
+{%- if output_powerpoint or output_excel %}
+| `brand/` | The PowerPoint and Excel templates agents build deliverables from, and `theme.yaml` (colours, fonts). Neutral by default; switch with `storylens brand use` | The team |
+{%- endif %}
+| `.storylens/` | StoryLens core: templates, standards, agents and skills | **Do not edit** — updated by `storylens update` |
+| `tools/storylens/` | The `storylens` command-line tool | **Do not edit** — updated by `storylens update` |
+
+## Everyday commands
+
+```bash
+storylens doctor       # check your machine: Python, drivers, config
+storylens validate     # check the repo against the standards (also runs in CI)
+storylens build        # regenerate agent files after changing agents/ or overrides/
+storylens scaffold     # create folders for any new domain listed in storylens.yaml
+{%- if output_powerpoint or output_excel %}
+storylens brand status                       # which PowerPoint / Excel templates agents use
+storylens brand use --deck <file.potx>       # use your company's template (or --workbook <file.xlsx>)
+storylens brand reset --deck                 # back to the neutral template
+{%- endif %}
+```
+
+## Agents
+
+| Agent | Use it to |
+|---|---|
+| StoryLens Setup | Set up the team's knowledge the first time (an interview you can stop and resume), and add domains, connections, tables, golden numbers or company templates later |
+| SQL Reviewer | Review an existing query for correctness risks, performance, cost and readability |
+| *Domain* Analyst (one per domain, for example `sales-analyst`) | Answer a domain question with data: write the SQL, analyse it in a notebook, or build a workbook and deck from the team's templates, with numbers tied to golden metrics |
+
+Write team agents in `agents/` and customize core agents in `overrides/` (see `.storylens/docs/agents.md`).
+
+## Standards
+
+- [Contributing](.storylens/docs/contributing.md) · [Review rules](.storylens/docs/review.md) · [Feedback loop](.storylens/docs/feedback-loop.md)
+- [Data dictionary standard](.storylens/docs/data-dictionary-standard.md) · [Canonical query standard](.storylens/docs/canonical-query-standard.md)
+- [Agents](.storylens/docs/agents.md) · [Agent testing](.storylens/docs/agent-testing.md)
+
+## Updating StoryLens
+
+```bash
+storylens update       # pulls the latest StoryLens core; your team content is preserved
+storylens update --change-answers   # also revisit the setup answers (AI tools, platforms, Git host, ...)
+```

@@ -1,0 +1,55 @@
+{%- set domain_list = domains.split(',') | map('trim') | reject('equalto', '') | list -%}
+{%- set tier_list = golden_tiers.split(',') | map('trim') | reject('equalto', '') | list -%}
+# StoryLens team configuration — committed and shared by the whole team.
+# NEVER put passwords, tokens or keys in this file. Each person signs in with their own credentials,
+# in their own tools.
+schema_version: 1
+
+company: {{ company_name | tojson }}
+team: {{ team_name | tojson }}
+team_slug: {{ team_slug | tojson }}
+mission: {{ team_mission | tojson }}
+
+# Analytics domains. Each has a folder under knowledge/domains/<slug>/ (created by `storylens scaffold`).
+# Add more with: storylens add-domain "<Name>"
+domains:
+{%- for d in domain_list %}
+  - name: {{ d | tojson }}
+    slug: {{ d | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-+|-+$', '') | tojson }}
+{%- endfor %}
+
+# Database connections — added by the StoryLens Setup agent, or by hand.
+# The team's platforms are in .copier-answers.yml (db_platforms); change them with `storylens update --change-answers`.
+# Each entry describes HOW to connect; credentials are never stored here.
+connections: []
+#  - name: warehouse            # short name; table files live in data-dictionaries/<name>/
+#    platform: snowflake        # sqlserver | snowflake | databricks | postgres | redshift | bigquery | oracle | other
+#    host: <account or server>
+#    database: <database or catalog>
+#    auth: sso                  # integrated | sso | keypair | password | token | cloud-cli (how people sign in)
+#    read_only: true
+
+# Approved ways to combine two connections in ONE query (for example a linked server). Without a route,
+# agents query each connection separately and merge the results in Python or Excel.
+routes: []
+#  - between: [orders, finance]   # two connection names
+#    run_on: orders               # the connection the combined query runs on
+#    method: linked server        # how it reaches the other database
+#    reference: "[FINSRV].Finance.dbo.<table>"   # how to name the other connection's tables in SQL
+#    note: "Approved by the data platform team"
+
+golden_metrics:
+  tiers: {{ tier_list | tojson }}   # highest first
+  missing_label: "Missing"
+
+# Who owns each agent: reviews changes to it and triages feedback about it.
+agent_owners:
+{%- for agent in ['sql-reviewer', 'storylens-setup', 'domain-analyst'] %}
+  {{ agent }}: {{ agent_owner | tojson }}
+{%- endfor %}
+
+validation:
+  staleness_days: {{ staleness_days }}
+  large_file_bytes: 15000   # warn when a knowledge file is larger and has no "## Contents" list
+
+shared_docs_location: {{ shared_docs_location | tojson }}

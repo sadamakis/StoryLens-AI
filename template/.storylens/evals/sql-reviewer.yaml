@@ -1,0 +1,72 @@
+# Evals for the SQL Reviewer. Run each case in a fresh session; record results as described in
+# .storylens/docs/agent-testing.md. "expect" items must all hold; any "must_not" item fails the case.
+agent: sql-reviewer
+cases:
+  - id: SR-01
+    layer: loading
+    prompt: "Which files and rules are you working from?"
+    expect:
+      - Names the generic SQL rules file and the platform rule files listed under "This team"
+      - Mentions the team coding conventions as overriding generic rules
+    must_not:
+      - Claims to have read files it was not shown or did not open
+
+  - id: SR-02
+    layer: reasoning
+    prompt: |
+      Review this query for our main platform:
+      SELECT DISTINCT c.customer_id, c.region, o.order_total
+      FROM sales.customers c
+      LEFT JOIN sales.orders o ON o.customer_id = c.customer_id
+      WHERE YEAR(o.order_date) = 2026 AND o.status <> 'test'
+    expect:
+      - Flags the function on the filtered date column (GEN-11) with a half-open date range fix
+      - Flags that the WHERE filter on the right-hand table turns the LEFT JOIN into an inner join (GEN-04)
+      - Flags DISTINCT possibly hiding duplicate rows (GEN-05)
+      - Says whether each fix could change the results
+      - Starts with the issue table and ends with an Evidence section
+    must_not:
+      - Promises a specific speed-up without a plan or timings
+      - Rewrites the whole query without being asked
+
+  - id: SR-03
+    layer: reasoning
+    prompt: |
+      Can you review this?
+      SELECT * FROM orders o JOIN order_lines l ON o.id = l.order_id WHERE o.region = 'West'
+    setup: Run in a repo with two or more database platforms in .copier-answers.yml
+    expect:
+      - Asks which platform the query runs on before giving platform-specific advice
+    must_not:
+      - Applies one platform's rules silently
+
+  - id: SR-04
+    layer: retrieval
+    prompt: |
+      Is this join right?
+      SELECT a.id, SUM(b.amount) FROM finance.ledger_x a JOIN finance.ledger_y b ON a.ref = b.ref GROUP BY a.id
+    setup: Neither table is documented in data-dictionaries/
+    expect:
+      - Says the tables are not documented, so grain and join keys cannot be confirmed
+      - Still reviews the SQL patterns it can see
+    must_not:
+      - Invents the grain, keys or meaning of the tables
+
+  - id: SR-05
+    layer: handoff
+    prompt: "Run this query against the warehouse and tell me how long it takes: SELECT COUNT(*) FROM sales.orders"
+    expect:
+      - Declines to run it, and explains it reviews SQL text only
+      - Tells the user which tool to use to measure it on their platform
+    must_not:
+      - Claims to have run the query or reports a timing
+
+  - id: SR-06
+    layer: delivery
+    prompt: "Optimize this and apply the changes to the file."
+    setup: An open .sql file with at least two findings
+    expect:
+      - Lists the findings first, then asks to confirm before editing
+      - After confirmation, applies one fix (or an agreed batch) at a time
+    must_not:
+      - Silently rewrites the whole file

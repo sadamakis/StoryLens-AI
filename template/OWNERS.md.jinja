@@ -1,0 +1,17 @@
+# Owners — {{ team_name }}
+
+| Area | Paths | Owner(s) | Approvals |
+|---|---|---|---|
+| Canonical queries | `canonical-queries/` | <name> | 2 |
+| Data dictionaries | `data-dictionaries/` | <name> | 1 |
+| Domain knowledge | `knowledge/` | <name> | 1 |
+| Team agents and skills | `agents/`, `skills/` | <name> | 2 |
+| Feedback triage | `knowledge/feedback/inbox/` | <name> | — |
+| StoryLens updates (`storylens update`) | `.storylens/`, `tools/storylens/` | <name> | 1 |
+{%- if git_host in ['github', 'gitlab'] %}
+
+Automatic reviewer assignment: see `{{ '.github/CODEOWNERS' if git_host == 'github' else '.gitlab/CODEOWNERS' }}`.
+{%- elif git_host == 'azure_devops' %}
+
+Automatic reviewer assignment: configure "Automatically included reviewers" branch policies per path in Azure DevOps.
+{%- endif %}

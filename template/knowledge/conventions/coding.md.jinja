@@ -1,0 +1,48 @@
+# Coding conventions
+
+> Team standards for code and deliverables. StoryLens created this file once; the team owns it.
+{%- if output_notebooks %}
+
+## Notebooks (mandatory structure)
+
+1. **Title** — markdown cell with a `#` heading, the business question and the date.
+2. **Setup** — imports and the database connection in the first code cell (signing in with your usual method).
+3. **Data pull** — SQL in the notebook or loaded from a `.sql` file; parameters at the top.
+4. **Data quality** — mandatory: row counts, null audit, duplicate check on the grain, filter confirmation.
+5. **Analysis** — one markdown header cell before each code cell.
+6. **Visuals** — clean labels, no internal codes, formatted numbers.
+7. **Key takeaways** — what changed and why it matters, three bullets maximum.
+
+Close connections at the end. Never put credentials in a notebook.
+{%- endif %}
+
+## SQL
+
+- Select only the columns you need; filter early; aggregate high-cardinality tables before joining.
+- Never wrap filter or join columns in functions (it prevents index and partition pruning).
+- Comment non-obvious joins and filters. Use the platform's dialect conventions (StoryLens dialect skills).
+
+## Python
+
+- `pandas` for tabular work; read data with the connection helper; no hard-coded paths to personal folders.
+- Format: amounts `${:,.0f}`, rates `{:.1%}`, counts `{:,}`.
+
+## Charts
+
+- White background, no chart junk, direct labels where possible, axis titles with units.
+- Default palette: navy `#1F2A44`, teal `#0F766E`, amber `#D97706`, steel `#3B6E8F`, gray `#9CA3AF`,
+  red `#B42318` (in that order). Text `#333F48`, gridlines `#E5E7EB`. Font: Arial.
+{%- if output_excel %}
+
+## Excel (reproducible without Python)
+
+`SQL` tab (the query text) → `Raw_*` tabs (query output pasted as-is) → `Input_*` tabs (external data,
+values as received, source cited) → `Parameters` + `Calc_*` tabs (Excel formulas) → report tabs and
+charts (formulas only). Python may write formulas but must not compute the numbers in the workbook.
+{%- endif %}
+{%- if output_powerpoint %}
+
+## PowerPoint
+
+Start from the team deck template. Decks read values from the saved workbook, never from numbers typed by hand.
+{%- endif %}

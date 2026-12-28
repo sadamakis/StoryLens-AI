@@ -1,0 +1,38 @@
+{%- set tier_list = golden_tiers.split(',') | map('trim') | reject('equalto', '') | list -%}
+# <Concept name> — canonical cheat sheet
+
+> **Status:** ⬜ Draft | **Owner:** <name> | **Golden tier:** {{ tier_list | join(' / ') }} / Missing | **Last tied out:** YYYY-MM-DD
+
+<!-- A canonical query is a CHEAT SHEET, not a SQL dump. Keep this file short (target < 80 lines).
+     The full SQL lives in the reference implementation linked below. -->
+
+## Cheat sheet
+
+To report on **<concept>**, use `<connection>.<database>.<schema>.<table>`.
+- **Grain / key:** one row per <entity / period>; join on <keys>.
+- **Formula:** <numerator> ÷ <denominator>.
+- **Standard filters:** <e.g. active records only, exclude test accounts>.
+- **Segments people ask for:** <region, product, channel, customer type>.
+- **Gotchas:** <the 1–3 things that make numbers wrong>.
+
+## Golden metrics — you have the right numbers if…
+
+Your result should roll up to these. If it doesn't, stop and find out why before delivering.
+
+| Metric | Segment | Period | Golden value | Tier | Source (link + page / tab) | Data as of |
+|--------|---------|--------|--------------|------|----------------------------|------------|
+| <metric name> | <Total> | <Mon-YYYY> | <value as published> | {{ tier_list[0] }} | [<report name>](<link>) p.<n> | <YYYY-MM-DD> |
+
+- Quote the value exactly as published.
+- **Tie tolerance:** counts and amounts exact for the same data-as-of date; rates within the source's rounding.
+- A miss on an old period can be a **restatement**: check the data-as-of date before calling either number wrong.
+- No published reference yet? Use tier `Missing` and name the owner who will provide one.
+
+## Reference implementation
+
+- **Full SQL:** [`sql/<name>.sql`](sql/<name>.sql) — run on connection `<connection>`.
+- **Implemented in:** [<deliverable name>](<link>) — <what it showed, date, audience>.
+
+## Related
+
+<links to related cheat sheets, data-dictionary files, domain rules>

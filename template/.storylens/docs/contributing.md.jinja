@@ -1,0 +1,39 @@
+# Contributing
+
+## Branches
+
+- Never commit directly to `{{ default_branch }}`.
+- Branch from an up-to-date `{{ default_branch }}`: `feature/<area>-<short-desc>` or `fix/<short-desc>`.
+- Areas: `dict` (data dictionaries), `query` (canonical queries), `knowledge`, `agent`, `infra`.
+
+## Before you open a {% if git_host == 'gitlab' %}merge request{% else %}pull request{% endif %}
+
+1. Run `storylens validate` and fix every error.
+2. Never commit credentials, personal data, data extracts or anything under `dev/`.
+3. Use a conventional commit message: `feat(dict): add orders table`, `fix(query): correct churn filter`.
+
+## Opening it
+
+{% if git_host == 'github' -%}
+- With the GitHub CLI: `gh pr create --draft --fill`, or push and use the link Git prints.
+- The pull-request template opens automatically; fill in every section.
+{%- elif git_host == 'azure_devops' -%}
+- With the Azure CLI: `az repos pr create --draft --source-branch <branch> --target-branch {{ default_branch }}`,
+  or push and use the link Git prints.
+- The pull-request template (`.azuredevops/pull_request_template.md`) opens automatically.
+- Add a build-validation branch policy that runs `azure-pipelines.yml` so checks run on every pull request.
+{%- elif git_host == 'gitlab' -%}
+- With the GitLab CLI: `glab mr create --draft --fill`, or push and use the link Git prints.
+- Choose the `Default` merge-request template and fill in every section.
+{%- else -%}
+- Push your branch and open a review request on your Git host. Use
+  [`../templates/pull-request.md`](../templates/pull-request.md) as the description.
+{%- endif %}
+- Open it as a **draft** first; mark it ready when checks pass.
+
+## Standards
+
+- [Data dictionary standard](data-dictionary-standard.md)
+- [Canonical query standard](canonical-query-standard.md)
+- [Feedback loop](feedback-loop.md)
+- [Review rules](review.md)

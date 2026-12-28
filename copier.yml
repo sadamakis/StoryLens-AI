@@ -1,0 +1,226 @@
+# StoryLens — from trusted data to executive stories.
+#
+# These questions configure a TEAM repo and are saved in .copier-answers.yml so `copier update`
+# can re-apply them. Machine-specific choices (repo path, virtual environment) are asked by the
+# bootstrap script, and connection details + credentials by the setup agent / `storylens` CLI.
+
+_min_copier_version: "9.4.0"
+_subdirectory: template
+_answers_file: .copier-answers.yml
+_templates_suffix: .jinja
+
+# Team-owned files: created once, never overwritten by `copier update`.
+_skip_if_exists:
+  - README.md
+  - storylens.yaml
+  - OWNERS.md
+  - CODEOWNERS
+  - .github/CODEOWNERS
+  - .gitlab/CODEOWNERS
+  - knowledge/team.md
+  - knowledge/onboarding.md
+  - knowledge/conventions/*.md
+  - data-dictionaries/index.md
+  - canonical-queries/index.md
+
+_exclude:
+  - "__pycache__"
+  - "*.pyc"
+  - ".pytest_cache"
+  - "*.egg-info"
+  - ".DS_Store"
+  - "Thumbs.db"
+
+_message_before_copy: |
+  StoryLens — from trusted data to executive stories.
+
+  The next questions configure your TEAM repo and are shared with everyone on the team.
+  Nothing here is secret. Database passwords are never asked for or stored in the repo.
+
+_message_after_copy: |
+  StoryLens files are in place: {{ _copier_conf.dst_path }}
+  (The setup script, or `storylens update`, finishes the remaining steps.)
+
+# ── Organization ────────────────────────────────────────────────────────────────────────────
+company_name:
+  type: str
+  help: Company or organization name (shown in docs and deliverables)
+  validator: "{% if not company_name.strip() %}Required.{% endif %}"
+
+team_name:
+  type: str
+  help: Team name (e.g. Analytics, Credit Risk Analytics, Marketing Insights)
+  validator: "{% if not team_name.strip() %}Required.{% endif %}"
+
+team_slug:
+  type: str
+  help: Short machine name for the team (lowercase, digits, hyphens)
+  default: "{{ team_name | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-+|-+$', '') }}"
+  validator: >-
+    {% if not (team_slug | regex_search('^[a-z0-9][a-z0-9-]*$')) %}Use lowercase letters, digits and hyphens.{% endif %}
+
+team_mission:
+  type: str
+  help: One sentence — what does the team do, and for whom? (optional; the setup agent can ask later)
+  default: ""
+
+domains:
+  type: str
+  help: Comma-separated analytics domains (e.g. "Sales, Marketing, Finance"). Add more later with `storylens add-domain`.
+  default: General
+  validator: "{% if not domains.strip() %}Enter at least one domain.{% endif %}"
+
+# ── Data platforms ──────────────────────────────────────────────────────────────────────────
+# Typed (comma-separated) rather than a pick list: pick lists don't work reliably in every terminal.
+db_platforms:
+  type: str
+  help: |-
+    Which database platforms does the team query? Type them separated by commas.
+      Choose from: sqlserver (SQL Server / Azure SQL / Synapse), snowflake, databricks, postgres,
+                   redshift, bigquery, oracle, other (not sure yet)
+      Example: sqlserver, snowflake
+  validator: |-
+    {%- set allowed = ['sqlserver', 'snowflake', 'databricks', 'postgres', 'redshift', 'bigquery', 'oracle', 'other'] -%}
+    {%- set items = (((db_platforms or []) | join(',')) if db_platforms is not string else (db_platforms or '')).lower().split(',') | map('trim') | reject('equalto', '') | list -%}
+    {%- set unknown = items | reject('in', allowed) | list -%}
+    {%- if not items -%}Enter at least one platform (type "other" if you are not sure yet).
+    {%- elif unknown -%}Not recognised: {{ unknown | join(', ') }}. Choose from: {{ allowed | join(', ') }}.
+    {%- endif -%}
+
+# ── Tools ───────────────────────────────────────────────────────────────────────────────────
+ai_tools:
+  type: str
+  help: |-
+    Which AI coding assistants should StoryLens configure? Type them separated by commas.
+      Choose from: copilot (GitHub Copilot), claude (Claude Code), cursor
+  default: copilot, claude
+  validator: |-
+    {%- set allowed = ['copilot', 'claude', 'cursor'] -%}
+    {%- set items = (((ai_tools or []) | join(',')) if ai_tools is not string else (ai_tools or '')).lower().split(',') | map('trim') | reject('equalto', '') | list -%}
+    {%- set unknown = items | reject('in', allowed) | list -%}
+    {%- if not items -%}Enter at least one AI assistant.
+    {%- elif unknown -%}Not recognised: {{ unknown | join(', ') }}. Choose from: {{ allowed | join(', ') }}.
+    {%- endif -%}
+
+git_host:
+  type: str
+  help: Where will the team repo be hosted? (sets up CI checks and pull-request templates)
+  choices:
+    GitHub: github
+    Azure DevOps: azure_devops
+    GitLab: gitlab
+    None / decide later: none
+  default: github
+
+default_branch:
+  type: str
+  help: Default branch name
+  default: main
+
+agent_owner:
+  type: str
+  help: Who owns the StoryLens agents for the team (reviews agent changes, triages their feedback)? Name or handle; optional
+  default: ""
+
+# ── Deliverables (defaults ON; each team can switch them off) ─────────────────────────────────
+output_notebooks:
+  type: bool
+  help: Deliver analysis as Jupyter notebooks (Title → Setup → Data pull → Data quality → Analysis → Visuals → Takeaways)?
+  default: true
+
+output_excel:
+  type: bool
+  help: Build Excel workbooks that are reproducible without Python (SQL → Raw → Calc formulas → Report)?
+  default: true
+
+output_powerpoint:
+  type: bool
+  help: Build executive PowerPoint decks from the team's deck template?
+  default: true
+
+# ── Governance ──────────────────────────────────────────────────────────────────────────────
+golden_tiers:
+  type: str
+  help: Golden-metric trust tiers, highest first, comma-separated (where a reference number was published)
+  default: Gold, Silver, Bronze
+  validator: "{% if not golden_tiers.strip() %}Enter at least one tier.{% endif %}"
+
+staleness_days:
+  type: int
+  help: Warn when a data dictionary or canonical query has not been re-validated in this many days
+  default: 180
+  validator: "{% if staleness_days < 1 %}Must be a positive number of days.{% endif %}"
+
+shared_docs_location:
+  type: str
+  help: Where are finished deliverables shared? (URL or path, e.g. a SharePoint/Confluence/Drive folder; optional)
+  default: ""
+
+# ── Computed values (not asked; keep template file names short for Windows path limits) ──────────
+platform_list:
+  type: json
+  default: "{{ (((db_platforms or []) | join(',')) if db_platforms is not string else (db_platforms or '')).lower().split(',') | map('trim') | reject('equalto', '') | unique | list | tojson }}"
+  when: false
+tool_list:
+  type: json
+  default: "{{ (((ai_tools or []) | join(',')) if ai_tools is not string else (ai_tools or '')).lower().split(',') | map('trim') | reject('equalto', '') | unique | list | tojson }}"
+  when: false
+has_github_dir:
+  type: bool
+  default: "{{ git_host == 'github' or 'copilot' in tool_list }}"
+  when: false
+is_github:
+  type: bool
+  default: "{{ git_host == 'github' }}"
+  when: false
+is_gitlab:
+  type: bool
+  default: "{{ git_host == 'gitlab' }}"
+  when: false
+is_ado:
+  type: bool
+  default: "{{ git_host == 'azure_devops' }}"
+  when: false
+has_copilot:
+  type: bool
+  default: "{{ 'copilot' in tool_list }}"
+  when: false
+has_claude:
+  type: bool
+  default: "{{ 'claude' in tool_list }}"
+  when: false
+has_cursor:
+  type: bool
+  default: "{{ 'cursor' in tool_list }}"
+  when: false
+
+# ── Final check: shows every answer before anything is created ─────────────────────────────
+confirm_create:
+  type: bool
+  default: true
+  help: |-
+    {%- set platform_labels = {'sqlserver': 'SQL Server', 'snowflake': 'Snowflake', 'databricks': 'Databricks', 'postgres': 'PostgreSQL', 'redshift': 'Amazon Redshift', 'bigquery': 'Google BigQuery', 'oracle': 'Oracle', 'other': 'Other / not sure yet'} -%}
+    {%- set tool_labels = {'copilot': 'GitHub Copilot', 'claude': 'Claude Code', 'cursor': 'Cursor'} -%}
+    {%- set host_labels = {'github': 'GitHub', 'azure_devops': 'Azure DevOps', 'gitlab': 'GitLab', 'none': 'None / decide later'} -%}
+    Please check your answers before the team repo is created:
+
+      Company ............ {{ company_name }}
+      Team ............... {{ team_name }} ({{ team_slug }})
+      Mission ............ {{ team_mission or '(none)' }}
+      Domains ............ {{ domains }}
+      Database platforms . {% for p in platform_list %}{{ platform_labels.get(p, p) }}{{ ', ' if not loop.last }}{% endfor %}
+      AI tools ........... {% for t in tool_list %}{{ tool_labels.get(t, t) }}{{ ', ' if not loop.last }}{% endfor %}
+      Git host ........... {{ host_labels.get(git_host, git_host) }} (branch: {{ default_branch }})
+      Agent owner ........ {{ agent_owner or '(none)' }}
+      Deliverables ....... notebooks: {{ 'yes' if output_notebooks else 'no' }}, Excel: {{ 'yes' if output_excel else 'no' }}, PowerPoint: {{ 'yes' if output_powerpoint else 'no' }}
+      Golden-metric tiers  {{ golden_tiers }}
+      Staleness warning .. {{ staleness_days }} days
+      Shared docs ........ {{ shared_docs_location or '(none)' }}
+    {%- if platform_list | length == 1 and 'other' not in platform_list %}
+
+      Note: only ONE database platform is listed. If the team uses more, answer No and type them
+      all, separated by commas.
+    {%- endif %}
+
+    Create the team repo with these answers? (No = press Ctrl+C, then run the setup again)
+  validator: "{% if not confirm_create %}Nothing was created. Press Ctrl+C to cancel, then run the setup again to change your answers.{% endif %}"

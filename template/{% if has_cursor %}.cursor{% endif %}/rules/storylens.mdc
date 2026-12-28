@@ -1,0 +1,7 @@
+---
+description: StoryLens team instructions
+alwaysApply: true
+---
+
+Follow the instructions in `AGENTS.md` at the repository root. Also read `.storylens-local/personal.md` (the
+current user's personal preferences) if it exists.

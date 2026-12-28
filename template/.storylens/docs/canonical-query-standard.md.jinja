@@ -1,0 +1,53 @@
+{%- set tier_list = golden_tiers.split(',') | map('trim') | reject('equalto', '') | list -%}
+# Canonical query standard
+
+> A canonical query is a **cheat sheet + golden metrics + reference implementation**, not a SQL dump.
+> Checked by `storylens validate`.
+
+## Why
+
+Most wrong numbers come from a wrong definition, not wrong SQL. A cheat sheet states the definition in
+plain words; golden metrics prove you have the right numbers; the reference SQL shows one known-good
+way to produce them.
+
+## Required content
+
+Start from [`../templates/canonical-query.md`](../templates/canonical-query.md) and keep the file short
+(target under 80 lines). Put the full SQL in `canonical-queries/<domain>/sql/`.
+
+| Section | Required | Rule |
+|---|---|---|
+| Status line | ✅ | `> **Status:** … **Golden tier:** …` plus `**Last tied out:** YYYY-MM-DD` |
+| `## Cheat sheet` | ✅ | Table, grain/key, formula, standard filters, segments, gotchas |
+| `## Golden metrics` | ✅ | At least one row with a tier, or `Missing` with an owner |
+| `## Reference implementation` | ✅ | Links a `.sql` file or contains a ```` ```sql ```` block |
+| Deliverable link | Recommended | Where the numbers were published |
+
+## Golden-metric tiers
+
+Tiers record **where a reference number was published**, highest first:
+
+| Tier | Meaning (suggested — the team decides) |
+|---|---|
+{%- for t in tier_list %}
+| {{ t }} | {% if loop.first %}Published to executives (e.g. monthly business review){% elif loop.index == 2 %}Published to senior management{% elif loop.index == 3 %}Accepted analysis, reviewed by the team{% else %}Team-defined{% endif %} |
+{%- endfor %}
+| Missing | No published reference yet; name the owner who will provide one |
+
+The tier list lives in `storylens.yaml` → `golden_metrics.tiers`.
+
+## Golden-metric conflict check
+
+`storylens validate` collects every golden-metric row across `canonical-queries/`:
+
+1. Rows with the same **metric, segment and period** and the same **data-as-of** date but different
+   values are a **conflict** (error): stop and resolve with the owners.
+2. Same metric, segment and period with **different data-as-of** dates is a possible **restatement**
+   (warning): keep both and note which is newer.
+3. A lower tier never overrides a higher tier. A top-tier value is replaced only by another
+   top-tier source.
+
+## Tie tolerance
+
+Counts and amounts tie exactly for the same data-as-of date; rates tie within the source's rounding.
+Quote values exactly as published.

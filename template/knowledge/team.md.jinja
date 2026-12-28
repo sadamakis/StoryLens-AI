@@ -1,0 +1,37 @@
+{%- set domain_list = domains.split(',') | map('trim') | reject('equalto', '') | list -%}
+# {{ team_name }} — team context
+
+> Always loaded by AI assistants. Keep it under ~150 lines: this is a router, not an encyclopedia.
+> Detail belongs in `knowledge/domains/<domain>/`.
+
+## Mission
+{{ team_mission if team_mission else '<One or two sentences: what the team does, for whom, and why it matters.>' }}
+
+## Domains
+| Domain | Index |
+|---|---|
+{%- for d in domain_list %}
+{%- set slug = d | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-+|-+$', '') %}
+| {{ d }} | [`domains/{{ slug }}/README.md`](domains/{{ slug }}/README.md) |
+{%- endfor %}
+
+## Top workflows
+<!-- The 3–5 recurring analyses the team delivers. For each: cadence, main tables, key metric, audience. -->
+1. **<Workflow>** — <cadence>; <main table>; <key metric>; for <audience>.
+
+## Audiences
+| Audience | What they need | Format |
+|---|---|---|
+| Executives | <the answer and what changed> | <deck / one-pager> |
+| <Other> | <…> | <…> |
+
+## Data platforms
+Connections are listed in [`../storylens.yaml`](../storylens.yaml). Table documentation starts at
+[`../data-dictionaries/index.md`](../data-dictionaries/index.md).
+
+## Contacts
+| Need | Contact |
+|---|---|
+| Database access | <name> |
+| Canonical query approval | <name> |
+| Data dictionary questions | <name> |

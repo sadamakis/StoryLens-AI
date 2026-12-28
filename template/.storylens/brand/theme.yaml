@@ -1,0 +1,22 @@
+# StoryLens deliverable style. The team's copy lives in brand/theme.yaml and belongs to the team: change it
+# freely (for example to match a company template). Agents read it for chart colours and fonts.
+deck: deck.potx          # file in brand/ used for PowerPoint decks
+workbook: workbook.xlsx  # file in brand/ used for Excel workbooks
+fonts:
+  heading: Arial
+  body: Arial
+colors:
+  primary: "#1F2A44"     # navy: titles, main series
+  accent: "#0F766E"      # teal: highlights, second series
+  highlight: "#D97706"   # amber: call-outs, third series
+  secondary: "#3B6E8F"   # steel: fourth series
+  muted: "#9CA3AF"       # gray: prior period, context
+  negative: "#B42318"    # red: alerts and declines only
+  text: "#333F48"        # body text
+  grid: "#E5E7EB"        # gridlines, table rules, card fills
+series: ["#1F2A44", "#0F766E", "#D97706", "#3B6E8F", "#9CA3AF", "#B42318"]
+# With a company deck template whose layouts have other names, map StoryLens layout names to them:
+# run `storylens brand layouts --write`, then adjust. Example:
+# layouts:
+#   "Key Numbers": "Title Only"
+#   "Section": "Section Header"
